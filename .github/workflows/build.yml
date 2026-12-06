@@ -1,0 +1,40 @@
+
+name: Build Schematic Mesher
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download source
+        run: |
+          git clone https://github.com/EmbersDrift/MC-World2GLB.git source
+          cd source
+          git checkout 7fa82ba26722770dd62f3b691b952bec8ab6e6cf
+
+      - name: Build Windows EXE
+        working-directory: source/schematic-mesher-src
+        run: cargo build --release --features cli --locked
+
+      - name: Verify executable
+        run: |
+          .\source\schematic-mesher-src\target\release\schematic-mesher.exe --help
+
+      - name: Package
+        run: |
+          mkdir output
+          Copy-Item source/schematic-mesher-src/target/release/schematic-mesher.exe output/
+          Copy-Item source/LICENSE output/
+          Get-FileHash output/schematic-mesher.exe -Algorithm SHA256 |
+            Out-File output/SHA256.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: schematic-mesher-windows-x64
+          path: output/
