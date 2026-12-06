@@ -25,7 +25,14 @@ jobs:
       - name: Verify executable
         run: |
           .\source\schematic-mesher-src\target\release\schematic-mesher.exe --help
-
+          
+      - name: Scan executable
+        shell: powershell
+        run: |
+            $exe = Resolve-Path "source/schematic-mesher-src/target/release/schematic-mesher.exe"
+            Start-MpScan -ScanType CustomScan -ScanPath $exe
+            Get-MpThreatDetection
+            
       - name: Package
         run: |
           mkdir output
@@ -38,3 +45,4 @@ jobs:
         with:
           name: schematic-mesher-windows-x64
           path: output/
+      
